@@ -255,6 +255,8 @@
         ? family + " Edition"
         : occ.crowd === "wedding"
         ? family + " Wedding Edition"
+        : occ.crowd === "friends"
+        ? occ.id === "bachelorette" ? family + "’s Bachelorette Edition" : family + " Edition"
         : "The " + family + " Family Edition"
       : "";
     var master = {};

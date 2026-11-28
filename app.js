@@ -140,6 +140,22 @@
       sun:
         '<circle cx="20" cy="20" r="8" fill="' + A + '"/>' +
         '<g stroke="' + G + '" stroke-width="2.4" stroke-linecap="round"><path d="M20 2V7M20 33V38M2 20H7M33 20H38M7 7L10.5 10.5M29.5 29.5L33 33M33 7L29.5 10.5M10.5 29.5L7 33"/></g>',
+      champagne:
+        '<path d="M9 4 H19 L18 14 A4 4 0 0 1 10 14Z" fill="' + G + '"/><path d="M14 18 V31 M9 32 H19" stroke="' + B + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M21 6 H31 L30 16 A4 4 0 0 1 22 16Z" fill="' + A + '" opacity=".85"/><path d="M26 20 V33 M21 34 H31" stroke="' + B + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<circle cx="20" cy="3" r="1.3" fill="' + G + '"/><circle cx="16" cy="8" r="1" fill="#fff" fill-opacity=".7"/><circle cx="27" cy="10" r="1" fill="#fff" fill-opacity=".7"/>',
+      cocktail:
+        '<path d="M6 8 H34 L20 22Z" fill="' + A + '"/><path d="M20 22 V34 M13 35 H27" stroke="' + B + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M24 4 L31 14" stroke="' + B + '" stroke-width="1.4"/><circle cx="16" cy="12" r="2.6" fill="' + G + '"/>',
+      palm:
+        '<path d="M21 16 Q23 27 19 37" stroke="' + B + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M21 15 C15 7 8 8 3 12 C9 11 14 12 21 15Z M21 15 C27 7 34 8 38 13 C32 11 27 12 21 15Z M21 15 C17 10 16 4 19 1 C20 6 21 10 21 15Z M21 15 C14 15 9 19 8 25 C12 20 16 17 21 15Z M21 15 C28 15 33 19 34 25 C30 20 26 17 21 15Z" fill="' + A + '"/>' +
+        '<circle cx="19" cy="17" r="1.8" fill="' + G + '"/><circle cx="23" cy="17.5" r="1.8" fill="' + G + '"/><path d="M8 38 Q20 33 32 38" stroke="' + G + '" stroke-width="2" fill="none"/>',
+      car:
+        '<path d="M3 26 V21 Q3 18 7 17 L11 11 Q12 9 15 9 H26 Q29 9 30 11 L33 17 Q37 18 37 21 V26Z" fill="' + A + '"/>' +
+        '<path d="M13 16 L15.5 12 H20 V16Z M22 16 V12 H26 L28.5 16Z" fill="#fff" fill-opacity=".75"/>' +
+        '<circle cx="11" cy="27" r="4.2" fill="' + B + '"/><circle cx="29" cy="27" r="4.2" fill="' + B + '"/><circle cx="11" cy="27" r="1.6" fill="' + G + '"/><circle cx="29" cy="27" r="1.6" fill="' + G + '"/>' +
+        '<rect x="14" y="5" width="12" height="3" rx="1" fill="' + G + '"/>',
       balloon:
         '<ellipse cx="16" cy="14" rx="9" ry="11" fill="' + A + '"/><ellipse cx="26" cy="17" rx="8" ry="10" fill="' + B + '"/>' +
         '<path d="M16 25 Q14 31 19 38 M26 27 Q27 32 21 38" stroke="' + G + '" stroke-width="1.3" fill="none"/>' +
@@ -285,6 +301,9 @@
   function crowdWords(occ) {
     if (occ.crowd === "team") return { who: "Who’s on the team?", sub: "Add the usual suspects. Their habits become squares.", fam: "Team or company name", famFix: "", famPh: "Accounting" };
     if (occ.crowd === "wedding") return { who: "Who’s in the crowd?", sub: "The couple, the toaster, the uncle on the dance floor.", fam: "The couple", famFix: "", famPh: "Sam & Alex" };
+    if (occ.crowd === "friends") return occ.id === "bachelorette"
+      ? { who: "Who’s in the bridal party?", sub: "The bride, the maid of honor, the one who brought a sash for everyone.", fam: "The bride to be", famFix: "", famPh: "Jess" }
+      : { who: "Who’s coming out?", sub: "Add the girls and their signature moves.", fam: "Crew name", famFix: "", famPh: "The Wine Club" };
     return { who: "Who’s coming?", sub: "Add your relatives and their signature moves.", fam: "Family name", famFix: "The", famPh: "Johnson" };
   }
 

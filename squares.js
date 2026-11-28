@@ -142,6 +142,74 @@
    },
    "free": "Happy Birthday is sung off-key.",
    "squares": []
+  },
+  {
+   "id": "bachelorette",
+   "label": "Bachelorette",
+   "title": "Last Fling Before the Ring",
+   "crowd": "friends",
+   "ornament": "champagne",
+   "colors": {
+    "paper": "#F8EFEA",
+    "paper2": "#F0E0DA",
+    "a": "#B23A6B",
+    "b": "#4B2142",
+    "gold": "#C9A24D",
+    "ink": "#2A1F26"
+   },
+   "free": "The bride says “I’m not drinking much tonight.”",
+   "squares": []
+  },
+  {
+   "id": "girlsnight",
+   "label": "Girls’ night out",
+   "title": "One More Round, Ladies",
+   "crowd": "friends",
+   "ornament": "cocktail",
+   "colors": {
+    "paper": "#F6EEE6",
+    "paper2": "#ECDFD3",
+    "a": "#C8434E",
+    "b": "#2B3A67",
+    "gold": "#E0A84A",
+    "ink": "#24212A"
+   },
+   "free": "“Okay, one more drink and then I’m going home.”",
+   "squares": []
+  },
+  {
+   "id": "vacation",
+   "label": "Family vacation",
+   "title": "Are We Having Fun Yet?",
+   "crowd": "family",
+   "ornament": "palm",
+   "colors": {
+    "paper": "#F5EFE0",
+    "paper2": "#EADFC8",
+    "a": "#D0643A",
+    "b": "#1F6F78",
+    "gold": "#E2AE48",
+    "ink": "#22262A"
+   },
+   "free": "“I need a vacation from this vacation.”",
+   "squares": []
+  },
+  {
+   "id": "roadtrip",
+   "label": "Road trip",
+   "title": "Are We There Yet?",
+   "crowd": "family",
+   "ornament": "car",
+   "colors": {
+    "paper": "#F4EDDF",
+    "paper2": "#E8DDC6",
+    "a": "#B9542F",
+    "b": "#3B5A40",
+    "gold": "#D9A13B",
+    "ink": "#26231E"
+   },
+   "free": "“Are we there yet?”",
+   "squares": []
   }
  ]
 };
