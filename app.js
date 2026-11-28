@@ -202,6 +202,7 @@
     else if (S.screen === "judge") html = judgeScreen();
     else if (S.screen === "how") html = howScreen();
     else if (S.screen === "send") html = sendScreen();
+    else if (S.screen === "pick") html = pickScreen();
     app.innerHTML = html;
     var bar = document.querySelector(".wizbar");
     if (bar) bar.remove();
@@ -509,14 +510,14 @@
       );
     }
     return (
-      '<div class="topbar"><button class="icon-btn" data-act="home" aria-label="Home">' + CHEV + '</button><div class="ttl">' + esc(E.occasion(g.occasion).label) + '</div><button class="icon-btn" data-act="judge" aria-label="Judge’s list">' + LIST + '</button></div>' +
+      '<div class="topbar"><button class="icon-btn" data-act="home" aria-label="Home">' + CHEV + '</button><div class="ttl">' + esc(E.occasion(g.occasion).label) + '</div><button class="btn small" data-act="send">Send</button></div>' +
       '<div class="players">' + chips + "</div>" +
       cardHTML(g, S.card, false) +
       '<div class="readout">' + (S.readout ? (/^[“"]|[”"]$/.test(S.readout) ? esc(S.readout) : "“" + esc(S.readout) + "”") : "Tap a square when it happens. Tap again to undo.") + "</div>" +
       '<div class="playing"><button class="link" data-act="cycle-pattern">Playing for: ' + esc(pat.name) + "</button></div>" +
       '<div class="stack" style="margin-top:8px"><button class="btn" data-act="send">Send everyone their card</button></div>' +
       '<div class="actions" style="margin-top:10px">' +
-      '<button class="btn alt" data-act="print">Print cards</button>' +
+      (window.NO_PRINT ? "" : '<button class="btn alt" data-act="print">Print cards</button>') +
       '<button class="btn alt" data-act="judge">Judge’s list</button>' +
       '<button class="btn ghost" data-act="reshuffle">Deal again</button>' +
       '<button class="btn ghost" data-act="edit">Edit setup</button>' +
@@ -646,8 +647,9 @@
      The card travels inside the link, after the #, which browsers never send to any server.
      So the web page only has to be hosted somewhere; nothing about anyone is stored there. */
   function webHome() {
+    if (BRAND.shareUrl) return BRAND.shareUrl;
     if (/^https?:$/.test(location.protocol)) return location.origin + location.pathname;
-    return BRAND.shareUrl || "";
+    return "";
   }
   function b64url(bytes) {
     var bin = "";
@@ -681,6 +683,37 @@
       return JSON.parse(new TextDecoder().decode(b));
     });
   }
+  /* The whole game in one link: every square once, then each card as a list of square numbers. */
+  function packGame(g) {
+    var pool = [], at = {};
+    g.cards.forEach(function (c) {
+      c.squares.forEach(function (q) {
+        if (!(q in at)) {
+          at[q] = pool.length;
+          pool.push(q);
+        }
+      });
+    });
+    var data = JSON.stringify({
+      v: 2, o: g.occasion, t: g.title, e: g.edition, f: g.free, pt: g.pattern, q: pool,
+      c: g.cards.map(function (c) { return [c.player, c.squares.map(function (q) { return at[q]; })]; })
+    });
+    var bytes = new TextEncoder().encode(data);
+    if (window.CompressionStream) {
+      return squeeze(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
+    }
+    return Promise.resolve("j" + b64url(bytes));
+  }
+  function gameLink(g) {
+    return packGame(g).then(function (code) {
+      return webHome() + "#game=" + code;
+    });
+  }
+  function gameInviteText(g, link) {
+    return "Bingo time! Here are our " + BRAND.name + " cards for " + g.title + (g.edition ? " (" + g.edition + ")" : "") +
+      ". Tap the link, tap your name, and keep your card to yourself. " + link;
+  }
+
   function cardLink(g, idx) {
     return packCard(g, idx).then(function (code) {
       return webHome() + "#card=" + code;
@@ -700,9 +733,13 @@
     var ready = !!webHome();
     return (
       '<div class="topbar"><button class="icon-btn" data-act="back-game" aria-label="Back">' + CHEV + '</button><div class="ttl">Send the cards</div><span style="min-width:44px"></span></div>' +
-      '<h2 class="q">Send everyone their card</h2><p class="q-sub">Each player gets a link to their own card. They play on their phone. No app, no printing.</p>' +
+      '<h2 class="q">' + (S.justDealt ? "Your cards are ready!" : "Send everyone their card") + '</h2><p class="q-sub">Everyone plays their own card on their own phone. No app, no printing.</p>' +
       (ready ? "" : '<div class="panel center" style="margin-top:12px"><p class="ital">Links will work as soon as the game has its home on the web. Until then, pass the phone around or print.</p></div>') +
-      '<div class="saved" style="margin-top:14px">' +
+      '<div class="panel center stack" style="margin-top:14px">' +
+      '<button class="btn" data-act="send-all"' + (ready ? "" : " disabled") + ">Send the game link</button>" +
+      '<p class="ital" style="font-size:15px">Send it once to your family group chat. Everyone taps it, taps their own name, and plays their card on their own phone.</p></div>' +
+      '<div class="rule" style="margin-top:18px"><span class="section-h" style="font-size:17px">Or send one person their card</span></div>' +
+      '<div class="saved" style="margin-top:10px">' +
       g.cards.map(function (c, i) {
         return (
           '<div class="saved-item"><span class="avatar">' + esc(c.player.charAt(0).toUpperCase()) + '</span><div class="grow"><div class="t">' + esc(c.player) + '</div><div class="s">Card ' + (i + 1) + (sent[i] ? " · sent ✓" : "") + "</div></div>" +
@@ -710,12 +747,48 @@
         );
       }).join("") +
       "</div>" +
-      '<p class="muted ital center" style="font-size:14px;margin-top:14px">Tip: keep a card for yourself, or tap a name on the card screen to play on this phone.</p>'
+      '<div class="stack" style="margin-top:16px"><button class="btn alt" data-act="back-game">See the cards and play here</button></div>' +
+      '<p class="muted ital center" style="font-size:14px;margin-top:10px">You can come back here any time with the Send button on the card screen.</p>'
+    );
+  }
+
+  function pickScreen() {
+    var P = S.pick;
+    if (!P) return homeScreen();
+    theme(P.o);
+    var occ = E.occasion(P.o);
+    return (
+      '<section class="hero"><div class="orn">' + ornament(occ.ornament, 40) + '</div><div class="caps">Family Chaos Bingo</div>' +
+      '<h1 class="script" style="font-size:26px;line-height:1.35;margin-top:6px">' + esc(P.t || occ.title) + "</h1>" +
+      (P.e ? '<p class="ital" style="color:var(--b)">' + esc(P.e) + "</p>" : "") + "</section>" +
+      '<h2 class="q" style="margin-top:14px">Who are you?</h2><p class="q-sub">Tap your name to get your card. No peeking at anyone else’s.</p>' +
+      '<div class="saved" style="margin-top:14px">' +
+      P.c.map(function (c, i) {
+        return '<button class="saved-item" data-act="pick" data-i="' + i + '"><span class="avatar">' + esc(String(c[0]).charAt(0).toUpperCase()) +
+          '</span><div class="grow"><div class="t">' + esc(c[0]) + '</div><div class="s">Card ' + (i + 1) + "</div></div></button>";
+      }).join("") + "</div>"
     );
   }
 
   /* Someone opened a card link: add it to this phone's games and show it. */
   function openFromLink() {
+    var gm = /[#&]game=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (gm) {
+      unpackCard(gm[1])
+        .then(function (d) {
+          if (!d || !d.q || !d.c || !d.c.length) throw new Error("bad game");
+          d.key = gm[1].slice(-12);
+          S.pick = d;
+          S.screen = "pick";
+          history.replaceState(null, "", location.pathname);
+          render();
+        })
+        .catch(function () {
+          render();
+          toast("That game link didn’t come through whole. Ask for it again.");
+        });
+      return true;
+    }
     var m = /[#&]card=([A-Za-z0-9_-]+)/.exec(location.hash);
     if (!m) return false;
     var code = m[1];
@@ -756,10 +829,23 @@
       navigator.share({ title: title, text: text }).catch(function () {});
       return;
     }
+    var shown = function () {
+      // no share menu and no clipboard here: show the message so it can be copied by hand
+      var el = document.createElement("div");
+      el.className = "overlay";
+      el.innerHTML = '<div class="box"><p class="ital" style="margin-bottom:10px">Copy this and paste it into a text:</p><textarea class="field" readonly style="min-height:160px;font-size:14px">' + esc(text) + '</textarea><div class="stack" style="margin-top:12px"><button class="btn ghost" data-act="close-overlay">Done</button></div></div>';
+      document.body.appendChild(el);
+      var ta = el.querySelector("textarea");
+      ta.focus();
+      ta.select();
+    };
     try {
-      navigator.clipboard.writeText(text);
-      toast("Copied. Paste it anywhere.");
-    } catch (e) {}
+      navigator.clipboard.writeText(text).then(function () {
+        toast("Copied! Paste it into your family group chat.");
+      }, shown);
+    } catch (e) {
+      shown();
+    }
   }
 
   /* ---------- making the game ---------- */
@@ -797,7 +883,8 @@
     S.gameId = result.id;
     S.card = 0;
     S.readout = "";
-    S.screen = "game";
+    S.screen = "send";
+    S.justDealt = true;
     render();
     window.scrollTo(0, 0);
   }
@@ -973,6 +1060,40 @@
         S.screen = "send";
         window.scrollTo(0, 0);
         break;
+      case "send-all":
+        gameLink(g).then(function (link) {
+          share(gameInviteText(g, link), BRAND.name);
+          g.sentAll = true;
+          saveGames();
+        });
+        return;
+      case "pick": {
+        var P = S.pick;
+        if (!P) return;
+        var n = i;
+        var occ2 = E.occasion(P.o);
+        var gid = "link-" + P.key + "-" + n;
+        var mine = null;
+        S.games.forEach(function (x) { if (x.id === gid) mine = x; });
+        if (!mine) {
+          var sq = P.c[n][1].map(function (k) { return String(P.q[k] || "").slice(0, 90); });
+          mine = {
+            id: gid, guest: true, created: Date.now(), cardNo: n + 1, cardOf: P.c.length, occasion: occ2.id,
+            title: P.t || occ2.title, edition: P.e || "", free: P.f || occ2.free, pattern: E.PATTERNS[P.pt] ? P.pt : "line",
+            cards: [{ player: String(P.c[n][0] || "Your card").slice(0, 24), squares: sq }],
+            master: sq.slice().sort(), marks: {}, won: {}, judge: {}
+          };
+          S.games.push(mine);
+          saveGames();
+        }
+        save("lastGuest", gid);
+        S.pick = null;
+        S.gameId = gid;
+        S.card = 0;
+        S.screen = "game";
+        window.scrollTo(0, 0);
+        break;
+      }
       case "send-one":
         cardLink(g, i).then(function (link) {
           share(inviteText(g, i, link), BRAND.name);
@@ -987,6 +1108,7 @@
         window.scrollTo(0, 0);
         break;
       case "back-game":
+        S.justDealt = false;
         S.screen = "game";
         break;
       case "tick": {

@@ -372,3 +372,4 @@ textarea.field { min-height: 70px; resize: none; }
 }
 body.printing #app, body.printing #fx, body.printing .wizbar { display: none !important; }
 body.printing #print { position: static; visibility: visible; left: auto; }
+.actions > :last-child:nth-child(odd) { grid-column: span 2; }
